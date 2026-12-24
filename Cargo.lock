@@ -3687,7 +3687,7 @@ dependencies = [
 
 [[package]]
 name = "rumvex"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "rumvex-core",
  "rumvex-store",
@@ -3702,7 +3702,7 @@ dependencies = [
 
 [[package]]
 name = "rumvex-core"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "portable-pty",
  "russh",
@@ -3714,7 +3714,7 @@ dependencies = [
 
 [[package]]
 name = "rumvex-store"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "aead-stream",
  "aes-gcm",
