@@ -20,7 +20,7 @@
 #>
 param(
   [string]$KeyPath = "$env:USERPROFILE\.tauri\rumvex.key",
-  [string]$Repo = "EsleyLeal/rumvex-releases"
+  [string]$Repo = "EsleyLeal/rumvex"
 )
 
 $ErrorActionPreference = "Stop"

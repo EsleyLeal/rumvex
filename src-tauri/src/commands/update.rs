@@ -22,7 +22,7 @@ const CHECK_TIMEOUT: Duration = Duration::from_secs(30);
 const DOWNLOAD_TIMEOUT: Duration = Duration::from_secs(600);
 /// Só baixa instalador publicado no repositório de versões (o `latest.json` não escolhe outro
 /// servidor, que veria o IP de cada PC ou mandaria um arquivo enorme).
-const DOWNLOAD_PREFIX: &str = "/EsleyLeal/rumvex-releases/releases/download/";
+const DOWNLOAD_PREFIX: &str = "/EsleyLeal/rumvex/releases/download/";
 
 /// Versão encontrada na última verificação: "Instalar" instala exatamente essa.
 #[derive(Default)]
@@ -209,25 +209,25 @@ mod tests {
     fn so_baixa_do_repositorio_de_versoes() {
         let ok = |u: &str| allowed_download(&Url::parse(u).unwrap());
         assert!(ok(
-            "https://github.com/EsleyLeal/rumvex-releases/releases/download/v0.1.0-beta.2/Rumvex_0.1.0-beta.2_x64-setup.exe"
+            "https://github.com/EsleyLeal/rumvex/releases/download/v0.1.0-beta.2/Rumvex_0.1.0-beta.2_x64-setup.exe"
         ));
         assert!(!ok(
-            "http://github.com/EsleyLeal/rumvex-releases/releases/download/v1/x.exe"
+            "http://github.com/EsleyLeal/rumvex/releases/download/v1/x.exe"
         ));
         assert!(!ok(
-            "https://github.com.evil.example/EsleyLeal/rumvex-releases/releases/download/v1/x.exe"
+            "https://github.com.evil.example/EsleyLeal/rumvex/releases/download/v1/x.exe"
         ));
         assert!(!ok(
-            "https://github.com:8443/EsleyLeal/rumvex-releases/releases/download/v1/x.exe"
+            "https://github.com:8443/EsleyLeal/rumvex/releases/download/v1/x.exe"
         ));
         assert!(!ok(
-            "https://github.com/Outro/rumvex-releases/releases/download/v1/x.exe"
+            "https://github.com/Outro/rumvex/releases/download/v1/x.exe"
         ));
         assert!(!ok(
-            "https://example.com/EsleyLeal/rumvex-releases/releases/download/v1/x.exe"
+            "https://example.com/EsleyLeal/rumvex/releases/download/v1/x.exe"
         ));
         assert!(!ok(
-            "https://user@github.com.example/EsleyLeal/rumvex-releases/releases/download/v1/x.exe"
+            "https://user@github.com.example/EsleyLeal/rumvex/releases/download/v1/x.exe"
         ));
     }
 
@@ -264,7 +264,7 @@ mod config_tests {
         for url in &config.endpoints {
             assert_eq!(url.scheme(), "https");
             assert_eq!(url.host_str(), Some("github.com"));
-            assert!(url.path().starts_with("/EsleyLeal/rumvex-releases/"));
+            assert!(url.path().starts_with("/EsleyLeal/rumvex/"));
         }
         assert!(config.require_signed_version);
         assert!(!config.allow_downgrades);
