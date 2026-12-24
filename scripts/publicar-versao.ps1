@@ -54,11 +54,18 @@ if ($cargoVersion -ne $version -or $npmVersion -ne $version) {
 }
 if ((git branch --show-current) -ne "main") { throw "Publique a partir do branch main" }
 if (git status --porcelain) { throw "Há mudanças sem commit: faça o commit antes de publicar" }
-if (-not (Test-Native { git fetch origin main --quiet })) { throw "Não deu para falar com o GitHub (git fetch)" }
+if (-not (Test-Native { git fetch origin main --tags --quiet })) { throw "Não deu para falar com o GitHub (git fetch)" }
 if ((git rev-parse HEAD) -ne (git rev-parse origin/main)) { throw "Envie (push) o commit antes de publicar" }
 if (-not (Test-Native { gh auth status })) { throw "Entre no GitHub CLI antes (gh auth login)" }
 if (Test-Native { gh release view $tag --repo $Repo --json tagName }) {
-  throw "A versão $tag já foi publicada em $Repo"
+  Write-Host "A versão $version já está publicada: https://github.com/$Repo/releases/tag/$tag" -ForegroundColor Yellow
+  $changed = @(git diff --name-only $tag HEAD -- src src-tauri crates public index.html Cargo.lock package-lock.json)
+  if ($changed) {
+    Write-Host "O app mudou desde então ($($changed.Count) arquivos). Para publicar, suba o número da versão e escreva as novidades em docs\releases."
+  } else {
+    Write-Host "O app não mudou desde então: não há nada para publicar."
+  }
+  exit 0
 }
 
 Write-Host "Versão: $version" -ForegroundColor Cyan
