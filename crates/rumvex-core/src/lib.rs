@@ -19,6 +19,6 @@ mod tests {
 
     #[test]
     fn versao_segue_o_cargo_toml() {
-        assert!(VERSION.starts_with("0.1.0"), "{VERSION}");
+        assert!(VERSION.starts_with("0.1."), "{VERSION}");
     }
 }

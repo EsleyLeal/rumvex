@@ -32,14 +32,19 @@ pub fn run() {
         .setup(|app| {
             let dir = app.path().app_local_data_dir().ok();
             // Migração única: traz o banco da pasta antiga (quando o app tinha outro nome).
-            if let Some(dir) = &dir {
-                crate::state::migrate_legacy_db(dir);
-            }
+            let migrated = match &dir {
+                Some(dir) => crate::state::migrate_legacy_db(dir),
+                None => false,
+            };
             let service = secret_service(&app.config().identifier);
             let store = match &dir {
                 Some(dir) => StoreState::open(dir, service),
                 None => StoreState::unavailable(),
             };
+            // Acabou de migrar o banco: traz também as senhas do cofre do nome antigo.
+            if migrated && let Ok(store) = store.get() {
+                crate::state::migrate_legacy_secrets(&store, service);
+            }
             if !store.is_available() {
                 // Sem detalhe (caminho do usuário). O terminal local segue funcionando.
                 eprintln!("Rumvex: banco de sessões salvas indisponível");

@@ -511,6 +511,39 @@ impl Store {
         found(changed)
     }
 
+    /// Copia os segredos (senha, `enable`, passphrase) de cada credencial do cofre `source` para
+    /// o cofre atual, quando faltam aqui e existem lá. Idempotente: não apaga nada em `source`
+    /// nem sobrescreve um segredo já presente aqui; nunca registra o valor. Devolve quantos
+    /// copiou. Usada na migração de marca, em que o banco é copiado mas as senhas ficam no cofre
+    /// sob o nome antigo do app.
+    pub fn migrate_secrets_from(&self, source: &dyn SecretStore) -> Result<usize> {
+        let keys: Vec<String> = {
+            let conn = self.conn();
+            let ids: Vec<Id> = conn
+                .prepare("SELECT id FROM credentials")?
+                .query_map([], |row| row.get(0))?
+                .collect::<std::result::Result<_, _>>()?;
+            let mut keys = Vec::with_capacity(ids.len() * 3);
+            for id in ids {
+                keys.push(credential_secret_key(&conn, id)?);
+                keys.push(enable_secret_key(&conn, id)?);
+                keys.push(passphrase_secret_key(&conn, id)?);
+            }
+            keys
+        };
+        let mut copied = 0;
+        for key in keys {
+            if self.secrets.get(&key)?.is_some() {
+                continue;
+            }
+            if let Some(value) = source.get(&key)? {
+                self.secrets.set(&key, value.expose())?;
+                copied += 1;
+            }
+        }
+        Ok(copied)
+    }
+
     /// Troca a senha. Vale para todos os hosts que usam a credencial.
     pub fn set_credential_password(&self, id: Id, password: &str) -> Result<()> {
         check_password(password)?;
@@ -1507,6 +1540,42 @@ fn host_row(row: &Row<'_>) -> rusqlite::Result<Host> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    #[allow(clippy::unwrap_used)]
+    fn migra_segredos_do_cofre_antigo() {
+        let store = Store::open_in_memory(Box::new(crate::MemorySecretStore::new())).unwrap();
+        // Login sem senha aqui, como fica após copiar só o banco na migração de marca.
+        let cred = store
+            .create_login_with("SW", "noc", None, None, false, None, LoginGroup::None)
+            .unwrap();
+        // O cofre antigo guarda a senha e o enable sob as chaves dessa credencial.
+        let antigo = crate::MemorySecretStore::new();
+        antigo
+            .set(
+                &credential_secret_key(&store.conn(), cred.id).unwrap(),
+                "senha-antiga",
+            )
+            .unwrap();
+        antigo
+            .set(
+                &enable_secret_key(&store.conn(), cred.id).unwrap(),
+                "enable-antigo",
+            )
+            .unwrap();
+
+        assert_eq!(store.migrate_secrets_from(&antigo).unwrap(), 2);
+        assert_eq!(
+            store
+                .credential_password(cred.id)
+                .unwrap()
+                .unwrap()
+                .expose(),
+            "senha-antiga"
+        );
+        // Idempotente e sem sobrescrever: nada novo para copiar na segunda vez.
+        assert_eq!(store.migrate_secrets_from(&antigo).unwrap(), 0);
+    }
 
     #[test]
     fn endereco_normalizado() {

@@ -70,23 +70,24 @@ fn create_private_dir(dir: &Path) -> std::io::Result<()> {
 /// com o nome `netpilot.db`. Se o banco atual ainda não existe e o antigo existe, copia os arquivos
 /// do banco (incluindo backups e `-wal`/`-shm`) para a pasta nova com o nome atual. Só **copia**
 /// (nunca apaga o original) e **nunca falha** a inicialização: se algo der errado, o app apenas
-/// começa com um banco novo e o original continua intacto na pasta antiga.
-pub fn migrate_legacy_db(new_dir: &Path) {
+/// começa com um banco novo e o original continua intacto na pasta antiga. Devolve `true` quando
+/// migrou (para, em seguida, trazer também as senhas do cofre com [`migrate_legacy_secrets`]).
+pub fn migrate_legacy_db(new_dir: &Path) -> bool {
     const OLD_IDENTIFIER: &str = "dev.netpilot.app";
     const OLD_DB: &str = "netpilot.db";
     // Já tem banco novo (migrado ou criado): não mexe.
     if new_dir.join(DB_FILE).exists() {
-        return;
+        return false;
     }
     let Some(old_dir) = new_dir.parent().map(|p| p.join(OLD_IDENTIFIER)) else {
-        return;
+        return false;
     };
     // Nada a migrar.
     if !old_dir.join(OLD_DB).exists() {
-        return;
+        return false;
     }
     if create_private_dir(new_dir).is_err() {
-        return;
+        return false;
     }
     // Copia netpilot.db e todo arquivo irmão (backups, -wal, -shm), trocando só o prefixo do nome.
     if let Ok(entries) = std::fs::read_dir(&old_dir) {
@@ -98,6 +99,21 @@ pub fn migrate_legacy_db(new_dir: &Path) {
             }
         }
     }
+    true
+}
+
+/// Serviço do cofre do app anterior (quando se chamava NetPilot). As senhas dos logins ficaram
+/// gravadas aqui; a migração do banco sozinha não as traz, porque senha nunca fica no banco.
+const OLD_SECRET_SERVICE: &str = "netpilot";
+
+/// Logo após migrar o banco, traz também as senhas do cofre antigo (`netpilot`) para o atual, para
+/// os logins já virem prontos. Só no app de verdade (um build de teste nunca lê o cofre real).
+/// Idempotente e silenciosa: nunca apaga o cofre antigo nem falha a inicialização.
+pub fn migrate_legacy_secrets(store: &Store, service: &str) {
+    if service != KeyringSecretStore::SERVICE {
+        return;
+    }
+    let _ = store.migrate_secrets_from(&KeyringSecretStore::with_service(OLD_SECRET_SERVICE));
 }
 
 /// Banco de sessões salvas. Se não abrir, o app continua (o shell local não depende dele) e
