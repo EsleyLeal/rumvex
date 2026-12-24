@@ -27,6 +27,10 @@ const MAGIC: &[u8] = b"RUMVEX-CRED\n";
 const SESSIONS_MAGIC: &[u8] = b"RUMVEX-SESS\n";
 // O cabeçalho tem tamanho fixo: os dois tipos precisam de assinaturas do mesmo tamanho.
 const _: () = assert!(SESSIONS_MAGIC.len() == MAGIC.len());
+// Cabeçalhos antigos: arquivos .npcred/.npsess exportados pelo NetPilot (nome anterior do app).
+// O formato é idêntico; só o MAGIC muda (e é mais longo). O import ainda os aceita.
+const LEGACY_MAGIC: &[u8] = b"NETPILOT-CRED\n";
+const LEGACY_SESSIONS_MAGIC: &[u8] = b"NETPILOT-SESS\n";
 const VERSION: u8 = 1;
 const SALT_LEN: usize = 16;
 const NONCE_LEN: usize = 12;
@@ -123,12 +127,15 @@ fn random(buf: &mut [u8]) -> Result<()> {
 /// Tipo de arquivo cifrado: assinatura, tamanho máximo e a mensagem para "não é este tipo".
 struct FileKind {
     magic: &'static [u8],
+    /// Assinatura antiga ainda aceita na importação (arquivos exportados pelo NetPilot).
+    legacy_magic: &'static [u8],
     max_len: usize,
     not_ours: &'static str,
 }
 
 const CREDENTIALS_FILE: FileKind = FileKind {
     magic: MAGIC,
+    legacy_magic: LEGACY_MAGIC,
     max_len: MAX_CREDENTIALS_FILE,
     not_ours: "arquivo (não é um arquivo de credenciais do Rumvex)",
 };
@@ -138,6 +145,7 @@ pub const MAX_SESSIONS_FILE: usize = MAX_IMPORT_BYTES + HEADER_LEN + 16;
 
 const SESSIONS_FILE: FileKind = FileKind {
     magic: SESSIONS_MAGIC,
+    legacy_magic: LEGACY_SESSIONS_MAGIC,
     max_len: MAX_SESSIONS_FILE,
     not_ours: "arquivo (não é um arquivo de sessões do Rumvex)",
 };
@@ -202,25 +210,34 @@ fn open_as(kind: &FileKind, data: &[u8], password: &str) -> Result<Zeroizing<Vec
         ));
     }
     let not_ours = StoreError::Invalid(kind.not_ours);
-    if data.len() > kind.max_len || data.len() < HEADER_LEN + 16 {
+    if data.len() > kind.max_len {
         return Err(not_ours);
     }
-    if !data.starts_with(kind.magic) {
+    // Aceita o cabeçalho atual e o legado (NetPilot), cujo MAGIC é mais longo; o resto é idêntico.
+    let magic_len = if data.starts_with(kind.magic) {
+        kind.magic.len()
+    } else if data.starts_with(kind.legacy_magic) {
+        kind.legacy_magic.len()
+    } else {
+        return Err(not_ours);
+    };
+    let header_len = magic_len + 1 + 12 + SALT_LEN + NONCE_LEN;
+    if data.len() < header_len + 16 {
         return Err(not_ours);
     }
-    if data[MAGIC.len()] != VERSION {
+    if data[magic_len] != VERSION {
         return Err(StoreError::Invalid(
             "arquivo (feito por uma versão mais nova do Rumvex)",
         ));
     }
-    let at = MAGIC.len() + 1;
+    let at = magic_len + 1;
     let (m_cost, t_cost, p_cost) = (u32_at(data, at), u32_at(data, at + 4), u32_at(data, at + 8));
     if m_cost > MAX_M_COST || t_cost > MAX_T_COST || p_cost > MAX_P_COST {
         return Err(not_ours);
     }
     let salt = &data[at + 12..at + 12 + SALT_LEN];
-    let nonce = &data[at + 12 + SALT_LEN..HEADER_LEN];
-    let (header, sealed) = data.split_at(HEADER_LEN);
+    let nonce = &data[at + 12 + SALT_LEN..header_len];
+    let (header, sealed) = data.split_at(header_len);
 
     let key = derive_key(password, salt, m_cost, t_cost, p_cost)?;
     let cipher =
@@ -413,6 +430,24 @@ mod tests {
         // m_cost gigante: recusa antes de alocar.
         caro[MAGIC.len() + 1..MAGIC.len() + 5].copy_from_slice(&u32::MAX.to_le_bytes());
         assert!(open(&caro, "senha-do-arquivo").is_err());
+    }
+
+    #[test]
+    fn importa_arquivo_do_netpilot_antigo() {
+        // Simula um .npcred exportado pelo NetPilot: mesmo formato, só o MAGIC antigo (mais longo).
+        let antigo = FileKind {
+            magic: LEGACY_MAGIC,
+            legacy_magic: b"",
+            max_len: MAX_CREDENTIALS_FILE,
+            not_ours: "x",
+        };
+        let sealed = seal_as(&antigo, b"{\"credentials\":[]}", "senha-do-arquivo").unwrap();
+        assert!(sealed.starts_with(LEGACY_MAGIC));
+        // O Rumvex atual importa esse arquivo legado.
+        assert_eq!(
+            open(&sealed, "senha-do-arquivo").unwrap().as_slice(),
+            b"{\"credentials\":[]}"
+        );
     }
 
     fn arquivo(entradas: &[(&str, &str, &str)]) -> Vec<u8> {
