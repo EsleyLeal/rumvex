@@ -1,0 +1,97 @@
+# Gera o .deb de teste. Só roda à mão (aba Actions) e não publica release nem usa segredos.
+name: Linux .deb
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  DEBIAN_FRONTEND: noninteractive
+
+jobs:
+  deb:
+    runs-on: ubuntu-latest
+    # Compila na glibc mais antiga que atendemos; o .deb serve para as versões mais novas.
+    container: ubuntu:22.04
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Dependências
+        run: |
+          apt-get update -qq
+          apt-get install -y -qq --no-install-recommends libwebkit2gtk-4.1-dev build-essential curl ca-certificates file git libxdo-dev libssl-dev libudev-dev libayatana-appindicator3-dev librsvg2-dev pkg-config xz-utils xdg-utils > /dev/null
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Rust
+        run: |
+          curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+      - run: npm ci --no-audit --no-fund
+      - name: Gerar o .deb
+        run: |
+          npx tauri build --bundles deb --config src-tauri/tauri.linux.conf.json
+          mkdir out
+          cp target/release/bundle/deb/*.deb out/
+          cd out
+          sha256sum *.deb | tee SHA256SUMS.txt
+          dpkg-deb -I *.deb
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: rumvex-deb
+          path: out/
+          if-no-files-found: error
+      - name: Testes do backend
+        run: cargo test --workspace --locked
+
+  instalar:
+    needs: deb
+    runs-on: ubuntu-latest
+    # Os testes do backend podem falhar sem impedir a checagem do pacote já gerado.
+    if: ${{ !cancelled() }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        sistema: ["ubuntu:22.04", "ubuntu:24.04", "debian:12", "debian:13"]
+    container: ${{ matrix.sistema }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: rumvex-deb
+      - name: Instalar
+        run: |
+          sha256sum -c SHA256SUMS.txt
+          apt-get update -qq
+          apt-get install -y -qq ./*.deb xvfb xauth dbus-x11 imagemagick procps > /dev/null
+          dpkg -s rumvex | grep -E '^(Status|Version)'
+          ! ldd "$(command -v rumvex-app || command -v rumvex)" | grep 'not found'
+      - name: Abrir e tirar print
+        run: |
+          useradd -m teste
+          cat > /tmp/abrir.sh <<'S'
+          APP=$(command -v rumvex-app || command -v rumvex)
+          "$APP" > /tmp/app.log 2>&1 &
+          PID=$!
+          sleep 25
+          import -window root /tmp/tela.png
+          kill -0 $PID && echo "app aberto depois de 25 s"
+          S
+          chmod 755 /tmp/abrir.sh
+          su teste -c 'cd; xvfb-run -a -s "-screen 0 1280x800x24" dbus-run-session bash -e /tmp/abrir.sh' || { cat /tmp/app.log; exit 1; }
+          cat /tmp/app.log
+          echo "NOME=$(echo '${{ matrix.sistema }}' | tr ':' '-')" >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tela-${{ env.NOME }}
+          path: /tmp/tela.png
