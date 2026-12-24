@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="1024" height="1024">
+  <!-- Ícone do app (barra de tarefas, instalador): a bússola sobre fundo próprio, mais grossa,
+       para ser reconhecível em 16–32 px. A marca "solta" fica em rumvex.svg. -->
+  <title>Rumvex</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#123544"/>
+      <stop offset="1" stop-color="#0a1219"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="124" height="124" rx="28" fill="url(#bg)"/>
+  <rect x="3" y="3" width="122" height="122" rx="27" fill="none" stroke="#22D3EE" stroke-opacity="0.35" stroke-width="2"/>
+  <circle cx="64" cy="64" r="40" fill="none" stroke="#22D3EE" stroke-width="12"/>
+  <circle cx="64" cy="24" r="10.5" fill="#22D3EE"/>
+  <circle cx="104" cy="64" r="10.5" fill="#22D3EE"/>
+  <circle cx="64" cy="104" r="10.5" fill="#22D3EE"/>
+  <circle cx="24" cy="64" r="10.5" fill="#22D3EE"/>
+  <path d="M93 35 L75 75 L53 53 Z" fill="#FBBF24"/>
+  <path d="M35 93 L53 53 L75 75 Z" fill="#FBBF24" fill-opacity="0.5"/>
+  <circle cx="64" cy="64" r="6.5" fill="#0a1219" stroke="#FBBF24" stroke-width="3.5"/>
+</svg>

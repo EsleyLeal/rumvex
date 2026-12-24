@@ -1,0 +1,56 @@
+/* Tela sem abas: a marca discreta, com a agulha seguindo o mouse (EmptyState.tsx). */
+.empty-state {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding-bottom: 6vh;
+  user-select: none;
+}
+
+.empty-logo {
+  overflow: visible;
+  opacity: 0.55;
+  filter: drop-shadow(0 0 14px rgb(34 211 238 / 0.18));
+}
+
+.empty-ring {
+  fill: none;
+  stroke: #22d3ee;
+  stroke-width: 10;
+}
+
+.empty-node {
+  fill: #22d3ee;
+}
+
+/* Girada e movida pelo JS (transform inline); o centro da bússola é o eixo. */
+.empty-needle {
+  transform-box: view-box;
+  transform-origin: 64px 64px;
+  cursor: pointer;
+  transition: opacity 0.5s ease;
+}
+
+.empty-name {
+  font-family: "Segoe UI", system-ui, sans-serif;
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  color: var(--np-text);
+  opacity: 0.55;
+}
+
+.empty-name b {
+  font-weight: 700;
+  color: #22d3ee;
+}
+
+.empty-hint {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: var(--np-muted);
+}

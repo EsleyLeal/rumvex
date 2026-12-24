@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-host-set-legacy-algorithms"
+description = "Enables the host_set_legacy_algorithms command without any pre-configured scope."
+commands.allow = ["host_set_legacy_algorithms"]
+
+[[permission]]
+identifier = "deny-host-set-legacy-algorithms"
+description = "Denies the host_set_legacy_algorithms command without any pre-configured scope."
+commands.deny = ["host_set_legacy_algorithms"]

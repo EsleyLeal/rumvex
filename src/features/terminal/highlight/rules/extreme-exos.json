@@ -1,0 +1,78 @@
+{
+  "$comment": "Regras de destaque. Prioridade maior vence; regras do fabricante vencem as globais. scope: palavra (só o trecho) ou linha (a linha inteira).",
+  "profile": "extreme-exos",
+  "label": "Extreme EXOS",
+  "detect": "^(?:\\* )?(?:\\([\\w-]+\\) )?(?:Slot-\\d+ )?[\\w.-]+\\.\\d+ [#>]",
+  "rules": [
+    {
+      "name": "config-nao-salva",
+      "regex": "^\\*(?= (?:\\([\\w-]+\\) )?(?:Slot-\\d+ )?[\\w.-]+\\.\\d+ [#>])",
+      "color": "brightYellow",
+      "priority": 60,
+      "scope": "palavra",
+      "ignoreCase": false
+    },
+    {
+      "name": "legenda",
+      "regex": "^\\s*(?:Port State|Link State|Media Flag|Flags)\\s*:[^\\r\\n]*$",
+      "color": "cyan",
+      "priority": 59,
+      "scope": "linha",
+      "ignoreCase": false
+    },
+    {
+      "name": "porta-habilitada",
+      "regex": "(?<=^ {0,8}\\d+(?::\\d+)? [^\\r\\n]{0,200} )E(?=\\s+(?:A|R|NP|L)\\b)",
+      "color": "brightGreen",
+      "priority": 58,
+      "scope": "palavra",
+      "ignoreCase": false
+    },
+    {
+      "name": "porta-desabilitada",
+      "regex": "(?<=^ {0,8}\\d+(?::\\d+)? [^\\r\\n]{0,200} )D(?=\\s+(?:A|R|NP|L)\\b)",
+      "color": "brightYellow",
+      "priority": 58,
+      "scope": "palavra",
+      "ignoreCase": false
+    },
+    {
+      "name": "link-ativo",
+      "regex": "(?<=^ {0,8}\\d+(?::\\d+)? [^\\r\\n]{0,200} [ED]\\s+)A\\b",
+      "color": "brightGreen",
+      "priority": 57,
+      "scope": "palavra",
+      "ignoreCase": false
+    },
+    {
+      "name": "link-sem-sinal",
+      "regex": "(?<=^ {0,8}\\d+(?::\\d+)? [^\\r\\n]{0,200} [ED]\\s+)R\\b",
+      "color": "red",
+      "priority": 57,
+      "scope": "palavra",
+      "ignoreCase": false
+    },
+    {
+      "name": "link-loopback",
+      "regex": "(?<=^ {0,8}\\d+(?::\\d+)? [^\\r\\n]{0,200} [ED]\\s+)L\\b",
+      "color": "brightYellow",
+      "priority": 57,
+      "scope": "palavra",
+      "ignoreCase": false
+    },
+    {
+      "name": "link-ready",
+      "regex": "\\bready\\b",
+      "color": "red",
+      "priority": 55,
+      "scope": "palavra"
+    },
+    {
+      "name": "comando-exos",
+      "regex": "(?<=^[ \\t]{0,16})(?:configure|unconfigure|create|delete|enable|disable)\\b",
+      "color": "blue",
+      "priority": 56,
+      "scope": "palavra"
+    }
+  ]
+}

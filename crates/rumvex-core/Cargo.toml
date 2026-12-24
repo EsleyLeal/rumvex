@@ -1,0 +1,41 @@
+[package]
+name = "rumvex-core"
+description = "Núcleo do Rumvex: sessões e transports (SSH, Telnet, Serial, PTY), SFTP e túneis. Não depende de Tauri."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+# Fixado: sem release desde fev/2025 (risco R3); atualizar só após revisão.
+portable-pty = "=0.9.0"
+# SSH (ADR-0003). Fixado: 0.x muda API entre versões. Backend `ring` (compila no MSVC sem
+# CMake/NASM). Sem `flate2` (compressão) e sem DSA. `cipher-3des` e `hash-sha1` existem só
+# para o modo "algoritmos legados", desligado por padrão (ver transport/ssh/algorithms.rs).
+russh = { version = "=0.66.2", default-features = false, features = [
+    "ring",
+    "cipher-aes-cbc",
+    "cipher-aes-ctr",
+    "cipher-aes-gcm",
+    "cipher-3des",
+    "hash-sha1",
+    "kex-dh",
+    "kex-ecdh",
+    "kex-mlkem",
+    "key-ecdsa",
+    "key-rsa",
+    "key-encryption",
+] }
+# Console serial (ADR-0007). Sem alerta RUSTSEC; API de serial é estável. No Linux, a enumeração
+# de portas usa `libudev` (pede `libudev-dev` ao compilar; em runtime já existe em desktop).
+serialport = "=4.10.1"
+thiserror = "2.0.21"
+tokio = { version = "1.54.2", features = ["rt", "sync", "time", "net", "macros", "io-util"] }
+zeroize = "1.9.2"
+
+[dev-dependencies]
+tokio = { version = "1.54.2", features = ["rt", "rt-multi-thread", "macros", "time", "test-util", "net", "io-util"] }
+
+[lints]
+workspace = true

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-host-shortcut-remove"
+description = "Enables the host_shortcut_remove command without any pre-configured scope."
+commands.allow = ["host_shortcut_remove"]
+
+[[permission]]
+identifier = "deny-host-shortcut-remove"
+description = "Denies the host_shortcut_remove command without any pre-configured scope."
+commands.deny = ["host_shortcut_remove"]

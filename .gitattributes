@@ -1,0 +1,12 @@
+# Quebra de linha LF no repositório e no working copy (rustfmt/prettier/CI multiplataforma)
+* text=auto eol=lf
+
+# Scripts do Windows precisam de CRLF
+*.cmd text eol=crlf
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+
+# Binários
+*.png binary
+*.ico binary
+*.icns binary

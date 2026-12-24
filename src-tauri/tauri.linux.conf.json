@@ -1,0 +1,15 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "bundle": {
+    "targets": ["deb"],
+    "category": "Utility",
+    "shortDescription": "Terminal SSH e Telnet para redes",
+    "linux": {
+      "deb": {
+        "section": "net",
+        "depends": ["xdg-utils"],
+        "recommends": ["gnome-keyring | kwalletmanager | keepassxc"]
+      }
+    }
+  }
+}

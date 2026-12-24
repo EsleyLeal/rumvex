@@ -1,0 +1,41 @@
+# Segredos e configuração local
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Chave SSH de teste gerada por test-infra/up.ps1
+/test-infra/ssh/keys/
+
+# Inventário da rede (IPs e nomes reais): nunca versionar. Ver docs/dev/importar-csv.md
+*.csv
+*.mxtsessions
+*.npsess
+*.xlsx
+*.xls
+*.ods
+rumvex-arvore*.txt
+# Credenciais exportadas (senhas cifradas): nunca versionar.
+*.npcred
+
+# Rust
+/target/
+
+# Node / front
+node_modules/
+dist/
+
+# Tauri
+/src-tauri/target/
+/src-tauri/gen/
+
+# SO / editores
+Thumbs.db
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+
+# Ambiente local de ferramentas (fora do repo público)
+.claude
+CLAUDE.md

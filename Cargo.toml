@@ -1,0 +1,33 @@
+[workspace]
+members = ["crates/rumvex-core", "crates/rumvex-store", "src-tauri"]
+resolver = "3"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+authors = ["Esley Leal", "Rumvex contributors"]
+# repository: [P] definir quando o repositório público for criado
+rust-version = "1.100"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+unwrap_used = "warn"
+expect_used = "warn"
+
+# Tamanho/otimização do binário final (recomendação oficial do Tauri)
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = 3
+panic = "abort"
+strip = true
+
+# A senha do arquivo de credenciais passa pelo Argon2 (64 MiB): sem otimização, leva segundos.
+[profile.dev.package.argon2]
+opt-level = 3
+
+[profile.dev.package.blake2]
+opt-level = 3

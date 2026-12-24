@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-ssh-prepare"
+description = "Enables the ssh_prepare command without any pre-configured scope."
+commands.allow = ["ssh_prepare"]
+
+[[permission]]
+identifier = "deny-ssh-prepare"
+description = "Denies the ssh_prepare command without any pre-configured scope."
+commands.deny = ["ssh_prepare"]

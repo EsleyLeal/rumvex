@@ -1,0 +1,16 @@
+# sshd SÓ PARA TESTES: simula equipamento antigo que só fala algoritmos legados
+# (SHA-1, CBC, assinatura ssh-rsa). O Rumvex precisa do modo "algoritmos legados" aqui.
+Port 22
+HostKey /etc/ssh/ssh_host_rsa_key
+HostKeyAlgorithms ssh-rsa
+KexAlgorithms diffie-hellman-group14-sha1
+Ciphers aes128-cbc
+MACs hmac-sha1
+
+UsePAM yes
+PasswordAuthentication yes
+KbdInteractiveAuthentication yes
+PubkeyAuthentication no
+PermitRootLogin no
+AllowUsers rumvex
+LogLevel INFO

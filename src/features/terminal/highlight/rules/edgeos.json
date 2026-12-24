@@ -1,0 +1,88 @@
+{
+  "$comment": "Regras de destaque do EdgeRouter (EdgeOS) e VyOS. O prompt é igual ao de um Linux: o reconhecimento é pelo conteúdo (detectText).",
+  "profile": "edgeos",
+  "label": "Ubiquiti EdgeOS / VyOS",
+  "detectText": "^(?:Welcome to (?:EdgeOS|VyOS)\\b|(?:interfaces|protocols|firewall|service|system|traffic-control|traffic-policy|vpn|policy|port-forward|load-balance|zone-policy|nat) \\{[ \\t]*$|set (?:interfaces|protocols|firewall|service|system|traffic-control|traffic-policy|vpn|policy|port-forward|load-balance|zone-policy|nat) \\S)",
+  "rules": [
+    {
+      "name": "comentario",
+      "regex": "/\\*[^\\r\\n]{0,500}?\\*/",
+      "color": "green",
+      "priority": 70,
+      "scope": "palavra",
+      "ignoreCase": false
+    },
+    {
+      "name": "bloco",
+      "regex": "(?<=^[ \\t]{0,40})[a-z][\\w-]*(?=[^\\r\\n{}]{0,200}\\{[ \\t]*$)",
+      "color": "blue",
+      "priority": 66,
+      "scope": "palavra",
+      "ignoreCase": false
+    },
+    {
+      "name": "comando-set",
+      "regex": "^(?:set|delete)(?= [a-z])",
+      "color": "blue",
+      "priority": 65,
+      "scope": "palavra",
+      "ignoreCase": false
+    },
+    {
+      "name": "link-ok",
+      "regex": "(?<=[ \\t])u/u(?=[ \\t]|$)",
+      "color": "brightGreen",
+      "priority": 64,
+      "scope": "palavra",
+      "ignoreCase": false
+    },
+    {
+      "name": "link-caido",
+      "regex": "(?<=[ \\t])u/D(?=[ \\t]|$)",
+      "color": "red",
+      "priority": 64,
+      "scope": "palavra",
+      "ignoreCase": false
+    },
+    {
+      "name": "link-desligado",
+      "regex": "(?<=[ \\t])A/D(?=[ \\t]|$)",
+      "color": "brightYellow",
+      "priority": 64,
+      "scope": "palavra",
+      "ignoreCase": false
+    },
+    {
+      "name": "desligado",
+      "regex": "(?<=[ \\t])disabled?(?=[ \\t]*$)",
+      "color": "brightYellow",
+      "priority": 63,
+      "scope": "palavra",
+      "ignoreCase": false
+    },
+    {
+      "name": "ligado",
+      "regex": "(?<=[ \\t])enabled?(?=[ \\t]*$)",
+      "color": "brightGreen",
+      "priority": 63,
+      "scope": "palavra",
+      "ignoreCase": false
+    },
+    {
+      "name": "interface-edgeos",
+      "regex": "\\b(?:eth|switch|br|bond|pppoe|peth|tun|vtun|vti|wg|ifb)\\d+(?:\\.\\d+)?\\b|(?<=\\bloopback )lo\\b|^lo(?=[ \\t])",
+      "color": "magenta",
+      "priority": 62,
+      "scope": "palavra",
+      "ignoreCase": false
+    },
+    {
+      "name": "opcao",
+      "regex": "(?<=^(?: {4}){1,10})[a-z][\\w-]*(?=[ \\t]+\\S)",
+      "color": "cyan",
+      "priority": 60,
+      "scope": "palavra",
+      "ignoreCase": false
+    }
+  ]
+}

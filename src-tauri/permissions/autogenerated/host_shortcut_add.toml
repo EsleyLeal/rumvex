@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-host-shortcut-add"
+description = "Enables the host_shortcut_add command without any pre-configured scope."
+commands.allow = ["host_shortcut_add"]
+
+[[permission]]
+identifier = "deny-host-shortcut-add"
+description = "Denies the host_shortcut_add command without any pre-configured scope."
+commands.deny = ["host_shortcut_add"]

@@ -1,0 +1,23 @@
+{
+  "$comment": "Regras de destaque. Prioridade maior vence; regras do fabricante vencem as globais. scope: palavra (só o trecho) ou linha (a linha inteira).",
+  "profile": "cisco-iosxr",
+  "label": "Cisco IOS XR",
+  "detect": "^RP/\\d+/(?:RSP|RP)?\\d+/CPU\\d+:[\\w.-]+(?:\\(config[\\w-]*\\))?#",
+  "rules": [
+    {
+      "name": "prompt-xr-local",
+      "regex": "^RP/\\d+/(?:RSP|RP)?\\d+/CPU\\d+:",
+      "color": "cyan",
+      "priority": 50,
+      "scope": "palavra",
+      "ignoreCase": false
+    },
+    {
+      "name": "palavra-chave-xr",
+      "regex": "(?<=^[ \\t]{0,16}(?:(?:no|undo)[ \\t]+)?)(?:rewrite\\s+ingress\\s+tag|use\\s+neighbor-group|segment-routing|neighbor-group|router\\s+static|bridge-domain|bridge\\s+group|route-policy|end-policy|remote-as|commit|dot1q|l2vpn|root|evpn)\\b(?![ \\t]*:)",
+      "color": "blue",
+      "priority": 60,
+      "scope": "palavra"
+    }
+  ]
+}

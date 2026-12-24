@@ -1,0 +1,172 @@
+/* Abertura com a marca. Tempo total ~6,1 s (Splash.tsx: SHOW_MS + FADE_MS); a marca fica
+   parada ~2,2 s no fim para dar tempo de ver. */
+.splash {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 50% 45%, #10202b 0%, #0d1117 60%);
+  opacity: 1;
+  transition: opacity 600ms ease;
+  cursor: default;
+}
+
+.splash.leaving {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.splash-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.splash-logo {
+  overflow: visible;
+  filter: drop-shadow(0 0 18px rgb(34 211 238 / 0.25));
+}
+
+/* 1. O anel da rede se desenha (circunferência 2π·44 ≈ 277). */
+.splash-ring {
+  fill: none;
+  stroke: #22d3ee;
+  stroke-width: 10;
+  stroke-dasharray: 277;
+  stroke-dashoffset: 277;
+  transform: rotate(-90deg);
+  transform-box: view-box;
+  transform-origin: 64px 64px;
+  animation: splash-draw 1000ms cubic-bezier(0.65, 0, 0.35, 1) forwards;
+}
+
+@keyframes splash-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* 2. Os nós acendem em sequência, com um pulso de sinal. */
+.splash-node {
+  opacity: 0;
+  animation: splash-node-in 400ms ease-out forwards;
+}
+
+.splash-node .splash-dot {
+  fill: #22d3ee;
+}
+
+.splash-node .splash-ping {
+  fill: none;
+  stroke: #22d3ee;
+  stroke-width: 2;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: splash-ping 1100ms ease-out forwards;
+  animation-delay: inherit;
+  opacity: 0;
+}
+
+@keyframes splash-node-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes splash-ping {
+  0% {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.6);
+  }
+}
+
+/* 3. Dois pacotes dão a volta no anel. */
+.splash-packets {
+  fill: #fbbf24;
+  opacity: 0;
+  transform-box: view-box;
+  transform-origin: 64px 64px;
+  animation: splash-packets 1600ms cubic-bezier(0.45, 0, 0.2, 1) 900ms forwards;
+}
+
+@keyframes splash-packets {
+  0% {
+    opacity: 0;
+    transform: rotate(0deg);
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(360deg);
+  }
+}
+
+/* 4. O ponteiro gira e para apontando o caminho. */
+.splash-needle {
+  opacity: 0;
+  transform-box: view-box;
+  transform-origin: 64px 64px;
+  animation: splash-needle 1600ms cubic-bezier(0.2, 1.4, 0.4, 1) 1100ms forwards;
+}
+
+@keyframes splash-needle {
+  0% {
+    opacity: 0;
+    transform: rotate(-540deg) scale(0.6);
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: rotate(0deg) scale(1);
+  }
+}
+
+/* 5. O nome aparece. */
+.splash-name {
+  font-family: "Segoe UI", system-ui, sans-serif;
+  font-size: 34px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  color: #e6edf3;
+  opacity: 0;
+  transform: translateY(8px);
+  animation: splash-text 700ms ease-out 2200ms forwards;
+}
+
+.splash-name b {
+  font-weight: 700;
+  color: #22d3ee;
+}
+
+.splash-tagline {
+  font-family: "Segoe UI", system-ui, sans-serif;
+  font-size: 13px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: #8b949e;
+  opacity: 0;
+  animation: splash-text 700ms ease-out 2600ms forwards;
+}
+
+@keyframes splash-text {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

@@ -1,0 +1,26 @@
+[package]
+name = "rumvex-store"
+description = "Persistência do Rumvex: SQLite (perfis e preferências) e segredos no keyring do sistema. Não depende de Tauri."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+# Arquivo de credenciais cifrado (transfer.rs). Mesmas versões que o russh já usa.
+aes-gcm = { version = "0.11.1", default-features = false, features = ["aes", "alloc", "zeroize"] }
+# Histórico de sessão (ADR-0006): criptografia em blocos e compactação. `aead-stream` fixada: 0.x.
+aead-stream = { version = "=0.6.0", default-features = false, features = ["alloc"] }
+flate2 = "1.1.11"
+argon2 = { version = "0.6.0", default-features = false, features = ["alloc", "zeroize"] }
+getrandom = "0.3.4"
+keyring = "4.2.0"
+rusqlite = { version = "0.44.0", features = ["bundled"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2.0.21"
+zeroize = "1.9.2"
+
+[lints]
+workspace = true

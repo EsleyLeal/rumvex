@@ -1,0 +1,157 @@
+{
+  "$comment": "Regras de destaque. Prioridade maior vence; regras do fabricante vencem as globais. scope: palavra (só o trecho) ou linha (a linha inteira).",
+  "profile": "global",
+  "label": "Padrão (todos os fabricantes)",
+  "rules": [
+    {
+      "name": "erro-de-comando",
+      "regex": "(?<!%)%{1,3} ?(?:Invalid input detected|Incomplete command|Ambiguous command|Unknown command|Unrecognized command|Invalid|Error|Bad mask|Unknown)[^\\r\\n]*",
+      "color": "red",
+      "priority": 100,
+      "scope": "palavra"
+    },
+    {
+      "name": "ping-sucesso-zero",
+      "regex": "\\bSuccess rate is 0 percent\\b",
+      "color": "red",
+      "priority": 99,
+      "scope": "palavra",
+      "ignoreCase": false
+    },
+    {
+      "name": "ping-sucesso",
+      "regex": "\\bSuccess rate is \\d+ percent\\b",
+      "color": "brightGreen",
+      "priority": 98,
+      "scope": "palavra",
+      "ignoreCase": false
+    },
+    {
+      "name": "ping-tudo-ok",
+      "regex": "^!{3,}$",
+      "color": "brightGreen",
+      "priority": 97,
+      "scope": "linha"
+    },
+    {
+      "name": "ping-com-perda",
+      "regex": "^(?=[!.U]{3,}$)[!.U]*[.U][!.U]*$",
+      "color": "red",
+      "priority": 97,
+      "scope": "linha"
+    },
+    {
+      "name": "bgp-vizinho-caido",
+      "regex": "\\b(?:Active|Idle|Connect|OpenSent|OpenConfirm)(?: \\(Admin\\))?(?=\\s*$)(?<=^ {0,8}[0-9a-fA-F.:]{2,45} +4 +\\d+ [^\\r\\n]{0,200})",
+      "color": "red",
+      "priority": 96,
+      "scope": "palavra",
+      "ignoreCase": false
+    },
+    {
+      "name": "no-shutdown",
+      "regex": "\\b(?:no|undo) shutdown\\b",
+      "color": "brightGreen",
+      "priority": 95,
+      "scope": "palavra"
+    },
+    {
+      "name": "desligado-pelo-admin",
+      "regex": "\\badministratively down\\b|\\badmin-?down\\b|\\badmin down\\b|\\*down\\b",
+      "color": "brightYellow",
+      "priority": 94,
+      "scope": "palavra"
+    },
+    {
+      "name": "contador-com-erro",
+      "regex": "\\b[1-9]\\d* (?:input errors|output errors|CRC|runts|giants|drops|output drops|input drops|collisions|overrun|ignored|interface resets|late collision|lost carrier)\\b",
+      "color": "brightYellow",
+      "priority": 93,
+      "scope": "palavra"
+    },
+    {
+      "name": "atencao",
+      "regex": "\\b(?:shutdown|warning|flapping|half[- ]duplex|err-disabled|errdisabled)\\b",
+      "color": "brightYellow",
+      "priority": 92,
+      "scope": "palavra"
+    },
+    {
+      "name": "cabecalho-de-tabela",
+      "regex": "^\\s*(?:Interface|Port|Protocol|Neighbor|Device ID|Address|Intf)\\b(?=.*\\b(?:Status|Protocol|IP-Address|Description|State|Hardware|Age|Up/Down|Holdtme|Capability|PHY|Link|Speed)\\b)[^\\r\\n]*$",
+      "color": "cyan",
+      "priority": 91,
+      "scope": "linha"
+    },
+    {
+      "name": "mensagem-informativa",
+      "regex": "^(?:Building configuration\\.\\.\\.|Current configuration : \\d+ bytes|Type escape sequence to abort\\.|Sending \\d+, \\d+-byte ICMP Echos to [^\\r\\n]*|Translating \\\"[^\\\"]*\\\"[^\\r\\n]*)$",
+      "color": "cyan",
+      "priority": 91,
+      "scope": "linha"
+    },
+    {
+      "name": "comentario",
+      "regex": "^[ \\t]*![^\\r\\n]*$",
+      "color": "green",
+      "priority": 90,
+      "scope": "linha"
+    },
+    {
+      "name": "horario-e-tempo",
+      "regex": "\\b\\d+\\s?(?:years?|yrs?|weeks?|wks?|days?|hours?|hrs?|minutes?|mins?|min|seconds?|secs?)\\b(?:,?\\s+(?:and\\s+)?\\d+\\s?(?:years?|yrs?|weeks?|wks?|days?|hours?|hrs?|minutes?|mins?|min|seconds?|secs?)\\b)*(?:,\\s+\\d{1,2}:\\d{2}\\b(?!:\\d))?|(?<=\\bup\\s{1,3})\\d{1,2}:\\d{2}\\b(?!:\\d)|\\b\\d+[ywdhm]\\d+[ywdhms](?:\\d+[dhms])?\\b|\\b\\d{4}-\\d{2}-\\d{2}(?:[ T]\\d{2}:\\d{2}(?::\\d{2}(?:\\.\\d+)?)?(?:[+-]\\d{2}:?\\d{2}|Z)?)?\\b|\\b\\d{2}/\\d{2}/\\d{4}\\b|\\b(?:(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)\\s+)?(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\\s+\\d{1,2}(?:\\s+\\d{4})?(?=\\s|,|$)|\\b\\d{1,2}:\\d{2}:\\d{2}(?:\\.\\d{1,6})?\\b(?!:\\d)",
+      "color": "brightCyan",
+      "priority": 89,
+      "scope": "palavra"
+    },
+    {
+      "name": "estado-ruim",
+      "regex": "\\b(?:down|failed|failure|error|unreachable|notconnect|not connected|incomplete|rejected|denied|timeout|timed out|deleted)\\b",
+      "color": "red",
+      "priority": 80,
+      "scope": "palavra"
+    },
+    {
+      "name": "estado-bom",
+      "regex": "\\b(?:up|ok|active|enabled|established|connected|full|forwarding|success|reachable|running)\\b",
+      "color": "brightGreen",
+      "priority": 75,
+      "scope": "palavra"
+    },
+    {
+      "name": "interface",
+      "regex": "\\b(?:(?:XGigabitEthernet|TenGigabitEthernet|TwentyFiveGigE|FortyGigabitEthernet|HundredGigabitEthernet|TenGigE|FortyGigE|HundredGigE|GigabitEthernet|FastEthernet|Ethernet|Bundle-Ether|Port-channel|Eth-Trunk|Vlanif|Vlan|Loopback|Tunnel|Serial|BDI|BVI|NULL|MgmtEth|MEth)\\s?\\d+(?:/[\\w]+)*(?:\\.\\d+)?(?::\\d+)?|(?:Gi|Te|Fa|Tw|Fo|Hu|Et|Eth)\\d+(?:/\\d+)+(?:\\.\\d+)?(?::\\d+)?|(?:Po|BE|Vl|Lo|Tu|Nu)\\d+(?:\\.\\d+)?|(?:100GE|40GE|25GE|10GE|XGE|GE)\\d+(?:/\\d+)+(?:\\.\\d+)?|(?:ge|xe|et|fe)-\\d+/\\d+/\\d+(?::\\d+)?(?:\\.\\d+)?|ae\\d+(?:\\.\\d+)?|irb\\.\\d+|(?:xgei|gei|gpon-olt|gpon-onu|epon-olt|epon-onu)[_-]\\d+(?:/\\d+)+(?::\\d+)?|(?:ten-|forty-|hundred-)?gigabit-ethernet-\\d+(?:/\\d+)+)\\b",
+      "color": "magenta",
+      "priority": 70,
+      "scope": "palavra"
+    },
+    {
+      "name": "mac",
+      "regex": "\\b(?:[0-9a-f]{2}(?:[:-][0-9a-f]{2}){5}|[0-9a-f]{4}\\.[0-9a-f]{4}\\.[0-9a-f]{4})\\b",
+      "color": "magenta",
+      "priority": 69,
+      "scope": "palavra"
+    },
+    {
+      "name": "ipv4",
+      "regex": "\\b(?!(?:255\\.){3}(?:255|254|252|248|240|224|192|128|0)\\b|(?:255\\.){2}(?:255|254|252|248|240|224|192|128|0)\\.0\\b|255\\.(?:255|254|252|248|240|224|192|128|0)\\.0\\.0\\b|(?:254|252|248|240|224|192|128)\\.0\\.0\\.0\\b)(?:25[0-5]|2[0-4]\\d|1?\\d?\\d)(?:\\.(?:25[0-5]|2[0-4]\\d|1?\\d?\\d)){3}(?:/\\d{1,2})?\\b",
+      "color": "magenta",
+      "priority": 68,
+      "scope": "palavra"
+    },
+    {
+      "name": "ipv6",
+      "regex": "(?<![\\w:])(?:(?:[0-9a-f]{1,4}:){7}[0-9a-f]{1,4}|(?:[0-9a-f]{1,4}:){1,6}:(?:[0-9a-f]{1,4}(?::[0-9a-f]{1,4})*)?|::(?:[0-9a-f]{1,4}(?::[0-9a-f]{1,4})*))(?:/\\d{1,3})?(?![\\w:])",
+      "color": "magenta",
+      "priority": 67,
+      "scope": "palavra"
+    },
+    {
+      "name": "palavra-chave-de-configuracao",
+      "regex": "(?<=^[ \\t]{0,16}(?:(?:no|undo)[ \\t]+)?)(?:exit-address-family|ip\\s+helper-address|ip\\s+vrf\\s+forwarding|ip\\s+access-group|address-family|ip\\s+access-list|vrf\\s+forwarding|ip\\s+prefix-list|service-policy|encapsulation|channel-group|spanning-tree|ip\\s+unnumbered|storm-control|update-source|ipv4\\s+address|redistribute|ipv6\\s+address|access-list|prefix-list|l2transport|snmp-server|negotiation|description|policy-map|switchport|ipv6\\s+route|ip\\s+address|bandwidth|remote-as|class-map|route-map|interface|hostname|ip\\s+route|xconnect|username|neighbor|logging|standby|rewrite|ip\\s+ospf|network|police|banner|duplex|ip\\s+vrf|ip\\s+nat|ip\\s+mtu|ip\\s+pim|router|class|speed|vrrp|vlan|mpls|vrf|aaa|bfd|mtu|ntp)\\b(?![ \\t]*:)",
+      "color": "blue",
+      "priority": 60,
+      "scope": "palavra"
+    }
+  ]
+}

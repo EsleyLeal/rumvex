@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-window-target"
+description = "Enables the window_target command without any pre-configured scope."
+commands.allow = ["window_target"]
+
+[[permission]]
+identifier = "deny-window-target"
+description = "Denies the window_target command without any pre-configured scope."
+commands.deny = ["window_target"]

@@ -1,0 +1,15 @@
+{
+  "$comment": "Regras de destaque. Prioridade maior vence; regras do fabricante vencem as globais. scope: palavra (só o trecho) ou linha (a linha inteira).",
+  "profile": "cisco-ios",
+  "label": "Cisco IOS / IOS-XE",
+  "detect": "^[A-Za-z0-9][\\w.-]*(?:\\((?:config|cfg)[\\w-]*\\))?[#>]",
+  "rules": [
+    {
+      "name": "palavra-chave-ios",
+      "regex": "(?<=^[ \\t]{0,16}(?:(?:no|undo)[ \\t]+)?)(?:transport\\s+input|ip\\s+name-server|enable\\s+secret|exec-timeout|ip\\s+domain|service|version|ip\\s+http|ip\\s+cef|ip\\s+vrf|ip\\s+ssh|login|boot|exit|line|end)\\b(?![ \\t]*:)",
+      "color": "blue",
+      "priority": 60,
+      "scope": "palavra"
+    }
+  ]
+}

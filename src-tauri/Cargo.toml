@@ -1,0 +1,35 @@
+[package]
+name = "rumvex"
+description = "Rumvex — Open Source Network Terminal & Intelligence Platform"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+
+[lib]
+# O sufixo `_lib` evita conflito de nome entre lib e bin no Windows
+# (https://github.com/rust-lang/cargo/issues/8519)
+name = "rumvex_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2.6", features = [] }
+
+[dependencies]
+rumvex-core = { path = "../crates/rumvex-core" }
+rumvex-store = { path = "../crates/rumvex-store" }
+tauri = { version = "2.13", features = [] }
+serde = { version = "1", features = ["derive"] }
+# Já vêm pelo workspace/Tauri (mesmas versões): `Receiver` da sessão e senha zerada na entrada.
+tokio = { version = "1.54.2", features = ["sync"] }
+zeroize = "1.9.2"
+tauri-plugin-updater = "=2.14.1"
+# Já vem pelo Tauri (mesma versão). O `generate_context!` usa para a config dos plugins.
+serde_json = "1"
+
+[dev-dependencies]
+tokio = { version = "1.54.2", features = ["sync", "time", "rt"] }
+
+[lints]
+workspace = true

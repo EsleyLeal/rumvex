@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-sessions-tree"
+description = "Enables the sessions_tree command without any pre-configured scope."
+commands.allow = ["sessions_tree"]
+
+[[permission]]
+identifier = "deny-sessions-tree"
+description = "Denies the sessions_tree command without any pre-configured scope."
+commands.deny = ["sessions_tree"]

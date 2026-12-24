@@ -1,0 +1,31 @@
+# Servidores de teste do Rumvex. Subir com test-infra/up.ps1.
+# Portas só em 127.0.0.1: nada fica acessível pela rede.
+services:
+  ssh:
+    build: ./ssh
+    image: rumvex-test-ssh
+    container_name: rumvex-test-ssh
+    # Hostname no formato de nome de equipamento: o detector de prompt (etapa 5) usa isso.
+    hostname: LAB-SSH-01
+    ports:
+      - "127.0.0.1:2222:22"
+    volumes:
+      - ./ssh/keys/id_ed25519.pub:/home/rumvex/.ssh/authorized_keys:ro
+
+  telnet:
+    build: ./telnet
+    image: rumvex-test-telnet
+    container_name: rumvex-test-telnet
+    hostname: SW-TESTE-LAB-001
+    ports:
+      - "127.0.0.1:2323:23"
+
+  # Mesma imagem, config só com algoritmos antigos (equipamento legado).
+  ssh-legacy:
+    image: rumvex-test-ssh
+    depends_on: [ssh]
+    container_name: rumvex-test-ssh-legacy
+    hostname: LAB-SSH-02
+    command: ["/usr/sbin/sshd.pam", "-D", "-e", "-f", "/etc/ssh/sshd_config_legacy"]
+    ports:
+      - "127.0.0.1:2223:22"

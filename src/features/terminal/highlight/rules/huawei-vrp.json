@@ -1,0 +1,37 @@
+{
+  "$comment": "Regras de destaque. Prioridade maior vence; regras do fabricante vencem as globais. scope: palavra (só o trecho) ou linha (a linha inteira).",
+  "profile": "huawei-vrp",
+  "label": "Huawei VRP",
+  "detect": "^(?!\\[OK\\]|<cr>)(?:<[\\w.-]+>|\\[[~*]?[\\w.-]+(?:-[\\w./-]+)?\\])",
+  "rules": [
+    {
+      "name": "legenda",
+      "regex": "^(?:PHY: Physical|\\*down: administratively down|\\^down: standby|\\([a-z]+\\): [^\\r\\n]*|InUti/OutUti: [^\\r\\n]*)$",
+      "color": "cyan",
+      "priority": 60,
+      "scope": "linha",
+      "ignoreCase": false
+    },
+    {
+      "name": "separador",
+      "regex": "^#$",
+      "color": "green",
+      "priority": 59,
+      "scope": "linha"
+    },
+    {
+      "name": "standby",
+      "regex": "\\^down\\b",
+      "color": "brightYellow",
+      "priority": 58,
+      "scope": "palavra"
+    },
+    {
+      "name": "palavra-chave-vrp",
+      "regex": "(?<=^[ \\t]{0,16}(?:(?:no|undo)[ \\t]+)?)(?:port\\s+trunk\\s+allow-pass\\s+vlan|ip\\s+binding\\s+vpn-instance|dot1q\\s+termination\\s+vid|port\\s+trunk\\s+pvid\\s+vlan|route-distinguisher|port\\s+default\\s+vlan|vlan-type\\s+dot1q|ip\\s+vpn-instance|port\\s+link-type|vpn-target|eth-trunk|sysname|return|peer|quit|ospf|isis|bgp)\\b(?![ \\t]*:)",
+      "color": "blue",
+      "priority": 60,
+      "scope": "palavra"
+    }
+  ]
+}

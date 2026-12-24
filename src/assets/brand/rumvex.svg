@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="1024" height="1024">
+  <!-- Rumvex: bússola do piloto. Anel = a rede, 4 nós = equipamentos, ponteiro = o caminho. -->
+  <title>Rumvex</title>
+  <circle cx="64" cy="64" r="44" fill="none" stroke="#22D3EE" stroke-width="10"/>
+  <circle cx="64" cy="20" r="9" fill="#22D3EE"/>
+  <circle cx="108" cy="64" r="9" fill="#22D3EE"/>
+  <circle cx="64" cy="108" r="9" fill="#22D3EE"/>
+  <circle cx="20" cy="64" r="9" fill="#22D3EE"/>
+  <path d="M89 39 L73 73 L55 55 Z" fill="#FBBF24"/>
+  <path d="M39 89 L55 55 L73 73 Z" fill="#FBBF24" fill-opacity="0.45"/>
+  <circle cx="64" cy="64" r="5.5" fill="#0d1117" stroke="#FBBF24" stroke-width="3"/>
+</svg>
