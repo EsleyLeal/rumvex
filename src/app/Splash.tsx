@@ -78,7 +78,7 @@ export function Splash({ onDone }: { onDone: () => void }) {
           </g>
         </svg>
         <div className="splash-name">
-          <b>Net</b>Pilot
+          <b>Rum</b>vex
         </div>
         <div className="splash-tagline">terminal para redes</div>
       </div>

@@ -188,7 +188,7 @@ export function EmptyState() {
         </g>
       </svg>
       <div className="empty-name">
-        <b>Net</b>Pilot
+        <b>Rum</b>vex
       </div>
       <p className="empty-hint">Digite um IP na barra de cima ou use “+ PowerShell”.</p>
     </div>
