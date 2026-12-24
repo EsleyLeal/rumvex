@@ -4,7 +4,7 @@
 
 Rumvex é um terminal desktop para quem opera redes: conecta em equipamentos por **SSH, Telnet, Serial** e em **shells locais**, com um gerenciador de sessões que guarda as credenciais no **cofre do sistema operacional** — nunca em texto puro. O princípio é simples: **o terminal é o núcleo**; os recursos de apoio nunca podem atrapalhar conectar, digitar e ler a saída.
 
-> Status: **beta pública (0.1.0)**, em desenvolvimento ativo. Plataforma principal: **Windows**; há build **Linux** (`.deb`). macOS planejado.
+> Status: **beta pública (0.1.x)**, em desenvolvimento ativo. Plataforma: **Windows**. **Linux** (`.deb`) em breve: ainda em teste, sem instalador publicado. macOS planejado.
 
 ## O que já faz
 
