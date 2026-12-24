@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Gera o instalador assinado do Rumvex e publica a versão no repositório de instaladores.
+  Gera o instalador assinado do Windows e o .deb do Linux e publica a versão no GitHub.
 
 .DESCRIPTION
   Rodar no PowerShell, na raiz do projeto, depois de subir a versão (tauri.conf.json,
@@ -12,6 +12,8 @@
     é um passo separado, depois do build.
   - A senha é pedida só na hora de assinar. A variável de ambiente e o buffer são apagados no
     fim; a cópia em string do .NET não dá para zerar (some quando o PowerShell fecha).
+  - O .deb é gerado e testado no GitHub Actions (linux-deb.yml), a partir do mesmo commit.
+    Se a build ou o teste de instalação falhar, nada é publicado.
   - Caminhos da sua máquina (usuário do Windows) são trocados no binário.
   - Nada é publicado sem você digitar "sim".
 
@@ -61,6 +63,24 @@ if (Test-Native { gh release view $tag --repo $Repo --json tagName }) {
 
 Write-Host "Versão: $version" -ForegroundColor Cyan
 
+# 0) Linux: usa a execução que já passou neste commit ou dispara outra, que roda no GitHub
+# enquanto o Windows compila aqui.
+$head = git rev-parse HEAD
+$runArgs = @("--repo", $Repo, "--workflow", "linux-deb.yml", "--commit", $head, "--limit", "1", "--json", "databaseId", "--jq", ".[].databaseId")
+$debRun = gh run list @runArgs --status success
+if ($LASTEXITCODE -ne 0) { throw "Não deu para consultar as builds do Linux" }
+if (-not $debRun) {
+  $before = gh run list @runArgs
+  gh workflow run linux-deb.yml --repo $Repo --ref main
+  if ($LASTEXITCODE -ne 0) { throw "Não deu para disparar a build do Linux" }
+  for ($i = 0; $i -lt 20 -and (-not $debRun -or $debRun -eq $before); $i++) {
+    Start-Sleep -Seconds 3
+    $debRun = gh run list @runArgs
+  }
+  if (-not $debRun -or $debRun -eq $before) { throw "A build do Linux não apareceu no GitHub Actions" }
+}
+Write-Host "Linux: https://github.com/$Repo/actions/runs/$debRun"
+
 # 1) Build, sem chave nem senha no ambiente. O usuário do Windows sai dos caminhos do binário.
 Remove-Item Env:TAURI_SIGNING_PRIVATE_KEY, Env:TAURI_SIGNING_PRIVATE_KEY_PASSWORD -ErrorAction SilentlyContinue
 npm ci
@@ -84,7 +104,24 @@ foreach ($file in @("target\release\rumvex.exe", $setup)) {
 }
 Remove-Item $sig -ErrorAction SilentlyContinue
 
-# 2) Assinatura, num passo separado (a versão vai dentro da assinatura).
+# 2) Espera o Linux terminar e baixa o .deb.
+Write-Host "Esperando a build do Linux..."
+gh run watch $debRun --repo $Repo --interval 30 --exit-status | Out-Null
+if ($LASTEXITCODE -ne 0) { throw "A build do Linux falhou: https://github.com/$Repo/actions/runs/$debRun" }
+$debDir = "target\release\bundle\deb-actions"
+Remove-Item $debDir -Recurse -Force -ErrorAction SilentlyContinue
+Write-Host "Baixando o .deb (o servidor do GitHub às vezes é lento: pode levar alguns minutos)..."
+gh run download $debRun --repo $Repo --name rumvex-deb --dir $debDir
+if ($LASTEXITCODE -ne 0) { throw "Não deu para baixar o .deb" }
+$debName = "Rumvex_${version}_amd64.deb"
+$deb = Join-Path $debDir $debName
+if (-not (Test-Path $deb)) { throw "O .deb da versão $version não veio na build do Linux" }
+$debHash = (Get-FileHash $deb -Algorithm SHA256).Hash
+if (-not (Select-String -Path "$debDir\SHA256SUMS.txt" -Pattern "$debHash  $debName" -SimpleMatch -Quiet)) {
+  throw "O .deb baixado não bate com o SHA256SUMS.txt"
+}
+
+# 3) Assinatura, num passo separado (a versão vai dentro da assinatura).
 $secure = Read-Host "Senha da chave de assinatura" -AsSecureString
 $bstr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
 try {
@@ -124,12 +161,14 @@ Write-Host "Pronto para publicar em $Repo :" -ForegroundColor Cyan
 Write-Host "  $setupName ($([math]::Round((Get-Item $setup).Length / 1MB, 1)) MB)"
 Write-Host "  SHA-256 $hash"
 Write-Host "  Rumvex-setup.exe (igual, para o site)"
+Write-Host "  $debName ($([math]::Round((Get-Item $deb).Length / 1MB, 1)) MB)"
+Write-Host "  SHA-256 $debHash"
 Write-Host "  latest.json"
 $answer = Read-Host 'Publicar agora? Digite "sim"'
 if ($answer -ne "sim") { Write-Host "Nada foi publicado."; exit 0 }
 
 # Versão normal (não "pré-lançamento"): o link de "última versão" do GitHub ignora as
 # pré-lançamento, e é por ele que os apps encontram a atualização.
-gh release create $tag $setup $siteSetup $latestPath --repo $Repo --title "Rumvex $version" --notes-file $notesFile
+gh release create $tag $setup $siteSetup $deb $latestPath --repo $Repo --title "Rumvex $version" --notes-file $notesFile
 if ($LASTEXITCODE -ne 0) { throw "A publicação falhou" }
 Write-Host "Publicado: https://github.com/$Repo/releases/tag/$tag" -ForegroundColor Green
