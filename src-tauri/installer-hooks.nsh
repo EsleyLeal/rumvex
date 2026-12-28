@@ -46,6 +46,20 @@
 !macroend
 
 !macro NSIS_HOOK_POSTINSTALL
+  ; Pelo botão de atualizar (/UPDATE) o Tauri não cria atalhos. Vindo do NetPilot ainda não há
+  ; nenhum do Rumvex, e os do NetPilot somem abaixo: sem isto o app fica instalado e "invisível".
+  ${If} $NoShortcutMode <> 1
+    ${IfNot} ${FileExists} "$SMPROGRAMS\${PRODUCTNAME}.lnk"
+      CreateShortcut "$SMPROGRAMS\${PRODUCTNAME}.lnk" "$INSTDIR\${MAINBINARYNAME}.exe"
+      !insertmacro SetLnkAppUserModelId "$SMPROGRAMS\${PRODUCTNAME}.lnk"
+    ${EndIf}
+    ${If} ${FileExists} "$DESKTOP\NetPilot.lnk"
+    ${AndIfNot} ${FileExists} "$DESKTOP\${PRODUCTNAME}.lnk"
+      CreateShortcut "$DESKTOP\${PRODUCTNAME}.lnk" "$INSTDIR\${MAINBINARYNAME}.exe"
+      !insertmacro SetLnkAppUserModelId "$DESKTOP\${PRODUCTNAME}.lnk"
+    ${EndIf}
+  ${EndIf}
+
   ; HKCU (instalação por usuário, como o NetPilot era) não sofre redireção WOW64: uma passada basta.
   SetRegView 64
   !insertmacro RemoveNetPilotFrom HKCU

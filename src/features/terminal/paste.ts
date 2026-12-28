@@ -43,6 +43,14 @@ export function hiddenChars(text: string): number {
   return text.match(HIDDEN)?.length ?? 0;
 }
 
+/**
+ * Colar com o botão direito pede confirmação? Invisível ou controle sempre pede (ex.: ^O executa a
+ * linha no bash sem quebra de linha); quebra de linha pede se a confirmação estiver ligada.
+ */
+export function rightClickPasteAsks(text: string, confirmEnabled: boolean): boolean {
+  return hiddenChars(text) > 0 || (confirmEnabled && pasteRunsCommand(text));
+}
+
 /** O texto sem os caracteres invisíveis e de controle. */
 export function stripHidden(text: string): string {
   return text.replace(HIDDEN, "");

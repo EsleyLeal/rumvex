@@ -5,6 +5,7 @@ import {
   pasteLines,
   pastePreview,
   pasteRunsCommand,
+  rightClickPasteAsks,
   stripHidden,
   tabCount,
 } from "./paste";
@@ -54,5 +55,20 @@ describe("caracteres invisíveis na caixa editável", () => {
       expect(stripHidden(`a${c}b`)).toBe("ab");
     }
     expect(tabCount("rel\tx\t")).toBe(2);
+  });
+});
+
+describe("colar com o botão direito", () => {
+  it("texto com caractere oculto sempre pergunta, mesmo com a confirmação desligada", () => {
+    for (const text of ["reload\u000f", "show\u200b run"]) {
+      expect(rightClickPasteAsks(text, true)).toBe(true);
+      expect(rightClickPasteAsks(text, false)).toBe(true);
+    }
+  });
+
+  it("quebra de linha segue a preferência; texto simples cola direto", () => {
+    expect(rightClickPasteAsks("reload\n", true)).toBe(true);
+    expect(rightClickPasteAsks("reload\n", false)).toBe(false);
+    expect(rightClickPasteAsks("show run", true)).toBe(false);
   });
 });

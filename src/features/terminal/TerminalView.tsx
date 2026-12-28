@@ -21,7 +21,14 @@ import {
   rememberVendor,
   type Identified,
 } from "../commands/identify";
-import { hiddenChars, pasteLines, pasteRunsCommand, stripHidden, tabCount } from "./paste";
+import {
+  hiddenChars,
+  pasteLines,
+  pasteRunsCommand,
+  rightClickPasteAsks,
+  stripHidden,
+  tabCount,
+} from "./paste";
 import { confirmPasteEnabled } from "./pastePref";
 import { Modal } from "../../shared/Modal";
 import { MacPopover } from "./MacPopover";
@@ -296,7 +303,7 @@ export function TerminalView({
         .readText()
         .then((text) => {
           if (disposed || !text) return;
-          if (pasteRunsCommand(text) && confirmPasteEnabled()) {
+          if (rightClickPasteAsks(text, confirmPasteEnabled())) {
             setPasting(text);
           } else term.paste(text);
         })
